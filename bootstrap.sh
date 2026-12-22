@@ -2,7 +2,7 @@
 set -euo pipefail
 
 ROOT_DIR="$(cd "$(dirname "$0")" && pwd)"
-CHART_DIR="$ROOT_DIR/.infrastructure/helm-chart/todoapp"
+CHART_DIR="$ROOT_DIR/helm-chart/todoapp"
 
 echo "Checking Kind cluster..."
 if ! kind get clusters | grep -qx "todoapp"; then

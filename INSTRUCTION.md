@@ -48,8 +48,8 @@ kubectl get pv,pvc -A
 Validate the Helm chart:
 
 ```bash
-helm lint .infrastructure/helm-chart/todoapp
-helm template todoapp .infrastructure/helm-chart/todoapp
+helm lint helm-chart/todoapp
+helm template todoapp helm-chart/todoapp
 ```
 
 Check the deployment output:
