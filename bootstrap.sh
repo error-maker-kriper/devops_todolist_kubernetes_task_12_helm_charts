@@ -2,12 +2,16 @@
 set -euo pipefail
 
 ROOT_DIR="$(cd "$(dirname "$0")" && pwd)"
-CHART_DIR="$ROOT_DIR/helm-chart/todoapp"
+CHART_DIR="$ROOT_DIR/.infrastructure/helm-chart/todoapp"
 
 echo "Checking Kind cluster..."
 if ! kind get clusters | grep -qx "todoapp"; then
     kind create cluster --name todoapp --config "$ROOT_DIR/cluster.yml"
 fi
+
+echo "Inspecting nodes..."
+kubectl get nodes --show-labels
+kubectl describe nodes
 
 echo "Applying MySQL node taints..."
 kubectl taint nodes -l app=mysql app=mysql:NoSchedule --overwrite
@@ -16,9 +20,8 @@ echo "Installing ingress-nginx..."
 kubectl apply -f https://raw.githubusercontent.com/kubernetes/ingress-nginx/main/deploy/static/provider/kind/deploy.yaml
 
 echo "Waiting for ingress controller..."
-kubectl wait --namespace ingress-nginx \
-    --for=condition=ready pod \
-    --selector=app.kubernetes.io/component=controller \
+kubectl rollout status deployment/ingress-nginx-controller \
+    --namespace ingress-nginx \
     --timeout=180s
 
 echo "Building Helm dependencies..."
